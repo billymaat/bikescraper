@@ -1,5 +1,5 @@
 #cloud-config
-# Paste this into the "Cloud config" box when creating an Ubuntu 24.04 server.
+# Paste all of this into the startup script (user data) box when creating an Ubuntu 24.04 server.
 packages: [git]
 runcmd:
   - git clone https://github.com/billymaat/bikescraper /opt/bikescraper

@@ -25,13 +25,22 @@ Postgres instead.
 
 The six shops list about 74,000 product pages, from 4,000 at Balfe's to 25,000 at Winstanleys. Each run
 fetches the pages it has not seen for longest. Shops run side by side, at one request every two seconds
-each, so `--limit 500` takes at least 17 minutes and `--limit 5000` at least 3 hours.
+each, so `--limit 500` takes at least 17 minutes and `--limit 5000` at least 3 hours. In practice allow
+about 2.5 seconds a page.
 
 `search`, `compare` and `deals` ignore prices more than 14 days old, so fetch at least 2,000 pages per
 shop each day to keep the whole of Winstanleys current.
 
-To run it on a server, create one with Ubuntu 24.04 and paste `deploy/cloud-init.yaml` into its "Cloud
-config" box. It installs everything, then:
+To run it on a server, use any host that offers Ubuntu 24.04 and startup scripts (cloud-init). 1 GB of
+memory is enough. On DigitalOcean, for example:
+
+1. Create an account and choose Create, then Droplets.
+2. Region: London. Image: Ubuntu 24.04. Size: Basic, 1 GB.
+3. Authentication: a password or an SSH key.
+4. Under Additional Options, turn on Startup scripts and paste in all of `deploy/cloud-init.yaml`.
+5. Create it. Setup takes a few minutes after the server starts.
+
+The repository must be public for step 4 to work. The setup:
 
 - fetches 1,000 pages per shop at about 06:00 and 18:00 UK time
 - keeps the database in Postgres on the server, with a backup each night for the last 7 days. The backups
