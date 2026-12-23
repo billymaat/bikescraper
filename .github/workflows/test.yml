@@ -1,0 +1,47 @@
+name: Test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -e ".[dev]" && pytest
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -e ".[dev]"; pytest
+      - name: Set up twice, as an update would
+        shell: cmd
+        run: windows\setup.cmd -Limit 1 && windows\setup.cmd -Limit 1
+      - name: Check the installed copy and its schedule
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & "$env:USERPROFILE\BikeScraper\bikescraper.cmd" status
+          if ($LASTEXITCODE) { exit 1 }
+          $t = Get-ScheduledTask 'Bike price scraper'
+          $t.Triggers | Format-Table StartBoundary, Enabled
+          $t.Actions | Format-List Execute, Arguments, WorkingDirectory
+          if ($t.Triggers.Count -ne 2) { exit 1 }
+      - name: Read one page per shop through the scheduled task
+        if: github.event_name == 'workflow_dispatch'
+        shell: powershell
+        run: |
+          Start-ScheduledTask 'Bike price scraper'
+          for ($i = 0; $i -lt 24; $i++) {
+            Start-Sleep 5
+            if ((Get-ScheduledTask 'Bike price scraper').State -ne 'Running') { break }
+          }
+          Get-ScheduledTaskInfo 'Bike price scraper' | Format-List LastRunTime, LastTaskResult
+          $out = & "$env:USERPROFILE\BikeScraper\bikescraper.cmd" status
+          $out
+          if (-not ($out -match 'started')) { exit 1 }

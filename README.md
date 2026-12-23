@@ -31,7 +31,26 @@ about 2.5 seconds a page.
 `search`, `compare` and `deals` ignore prices more than 14 days old, so fetch at least 2,000 pages per
 shop each day to keep the whole of Winstanleys current.
 
-To run it on a server, use any host that offers Ubuntu 24.04 and startup scripts (cloud-init). 1 GB of
+### On a Windows PC
+
+1. Download the code: Code, then Download ZIP, on the GitHub page. Unzip it.
+2. Open the `windows` folder and double-click `setup.cmd`. It installs Python if needed.
+
+It then fetches 1,000 pages per shop at 06:00 and 18:00, while you are signed in (a locked screen is
+fine). A run missed while the PC was off or asleep starts when it is next on. Everything, including the
+database `bikes.db`, is in the `BikeScraper` folder in your user folder. Nothing backs it up. In PowerShell:
+
+    cd ~\BikeScraper
+    .\bikescraper status
+    .\bikescraper search shimano cassette
+    Start-ScheduledTask "Bike price scraper"        # run now, in the background
+    Unregister-ScheduledTask "Bike price scraper"   # stop the timed runs
+
+To update, download the code and run `setup.cmd` again. It keeps the database.
+
+### On a server
+
+Use any host that offers Ubuntu 24.04 and startup scripts (cloud-init). 1 GB of
 memory is enough. On DigitalOcean, for example:
 
 1. Create an account and choose Create, then Droplets.

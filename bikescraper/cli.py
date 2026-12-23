@@ -1,4 +1,5 @@
 import argparse
+import ctypes
 import logging
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,6 +25,12 @@ def show(row, extra=""):
           f"{'':12}{row['url']}")
 
 
+def keep_awake():
+    """Stop Windows going to sleep partway through a run. It ends when this program does."""
+    if sys.platform == "win32":
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # continuous, system required
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="bikescraper")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -44,6 +51,7 @@ def main(argv=None):
 
     if args.command == "scrape":
         problems = False
+        keep_awake()
         slugs = list(dict.fromkeys(args.shops)) or list(SHOPS)
         # Shops run side by side. Each is still asked for only one page at a time.
         with ThreadPoolExecutor(len(slugs)) as pool:
