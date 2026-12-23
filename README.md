@@ -28,9 +28,24 @@ fetches the pages it has not seen for longest. Shops run side by side, at one re
 each, so `--limit 500` takes at least 17 minutes and `--limit 5000` at least 3 hours.
 
 `search`, `compare` and `deals` ignore prices more than 14 days old, so fetch at least 2,000 pages per
-shop each day to keep the whole of Winstanleys current. For example, with cron:
+shop each day to keep the whole of Winstanleys current.
 
-    0 6,18 * * * cd /path/to/bikescraper && .venv/bin/bikescraper scrape --limit 1000
+To run it on a server, create one with Ubuntu 24.04 and paste `deploy/cloud-init.yaml` into its "Cloud
+config" box. It installs everything, then:
+
+- fetches 1,000 pages per shop at about 06:00 and 18:00 UK time
+- keeps the database in Postgres on the server, with a backup each night for the last 7 days. The backups
+  are on the same server, so they do not cover losing the server itself.
+
+On the server, as root:
+
+    bikescraper status                      # and search, compare, deals
+    systemctl start --no-block bikescraper  # run now
+    systemctl list-timers                   # next runs
+    journalctl -u bikescraper               # what past runs printed
+    cd /opt/bikescraper && git pull && deploy/setup.sh   # update the code
+
+Change the times in `deploy/bikescraper.timer`, and the page limit in `deploy/bikescraper.service`.
 
 ## Tables
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the bike prices database
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=bikes
+ExecStart=/bin/sh -c 'pg_dump -Fc -f /var/backups/bikes/new bikes && mv /var/backups/bikes/new /var/backups/bikes/$(date +%%a).dump'

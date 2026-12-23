@@ -1,0 +1,10 @@
+[Unit]
+Description=Fetch bike prices morning and evening
+
+[Timer]
+OnCalendar=*-*-* 06,18:00 Europe/London
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
